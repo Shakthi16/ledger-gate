@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "deploy_policy",
+      "front_man": "policy_enforcer",
+      "aliases": [
+        "deploy_policy",
+        "policy_enforcer"
+      ],
+      "url": "deploy_policy"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "ledger_gate"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

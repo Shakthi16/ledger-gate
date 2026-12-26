@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledger Gate — Verify Receipt</title>
+  <meta name="description" content="Standalone client-side verifier for Ledger Gate ECDSA P-256 and SHA-256 receipts.">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css?v=236">
+  <style>
+    .verify-wrap { max-width: 920px; margin: 40px auto; padding: 0 24px 64px; }
+    .verify-card { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 24px; }
+    .verify-card textarea {
+      width: 100%; min-height: 240px; margin: 14px 0; padding: 14px;
+      background: #090D12; color: #79C0FF; border: 1px solid var(--border); border-radius: 4px;
+      font: 400 12px/1.5 var(--font-mono); resize: vertical;
+    }
+    .verify-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .verify-result {
+      margin-top: 16px; padding: 14px; border-radius: 4px;
+      font: 600 13px/1.5 var(--font-mono); border: 1px solid var(--border); background: #090D12;
+    }
+    .verify-result[data-state="verified"] { border-color: #3FB950; color: #56D364; background: rgba(63,185,80,0.1); }
+    .verify-result[data-state="tampered"] { border-color: #F85149; color: #FF7B72; background: rgba(248,81,73,0.12); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Ledger Gate, back to home">
+      <img src="./logo.svg" alt="" width="32" height="32">
+      <span>Ledger Gate</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="./">Attack Lab</a>
+      <a href="./pattern.html">Pattern</a>
+      <a href="./ledger-gate-client.js">Client SDK</a>
+    </nav>
+    <span class="mode-pill">Client-side verifier</span>
+  </header>
+
+  <main class="verify-wrap">
+    <p class="eyebrow">Portable trust artifact · WebCrypto ECDSA P-256</p>
+    <h1>Verify any Ledger Gate receipt</h1>
+    <p class="hero-sub">Paste any exported receipt JSON below. Verification runs 100% in your browser using <code>crypto.subtle</code> — no server or account required.</p>
+
+    <section class="verify-card">
+      <label class="sr-only" for="receipt-input">Receipt JSON</label>
+      <textarea id="receipt-input" placeholder="Paste signed receipt JSON here..."></textarea>
+      <div class="verify-actions">
+        <button id="run-verify" class="btn btn-primary" type="button">Verify signature &amp; hash</button>
+        <button id="load-sample" class="btn btn-decline" type="button">Load signed sample</button>
+        <button id="tamper-sample" class="btn btn-decline" type="button">Tamper 1 field</button>
+      </div>
+      <div id="verify-result" class="verify-result" hidden></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { LedgerGateClient } from "./ledger-gate-client.js";
+    const input = document.getElementById("receipt-input");
+    const resultEl = document.getElementById("verify-result");
+
+    async function makeSample() {
+      const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+      const payload = {
+        demo: true,
+        system: "production deploy",
+        parties: ["deploy.origin", "maintenance.origin"],
+        decisions: [{ advisor: "deploy.origin", action: "move", target: "production", time: "Tue 20:00", minutes: 0 }],
+        outcome: "deploy Tue 20:00 / migrate Wed 06:00",
+        settledAt: new Date().toISOString()
+      };
+      const hash = await LedgerGateClient.sha256Hex(JSON.stringify(payload));
+      const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, kp.privateKey, new TextEncoder().encode(hash));
+      const signature = btoa(String.fromCharCode(...new Uint8Array(sig)));
+      const publicKey = await crypto.subtle.exportKey("jwk", kp.publicKey);
+      return JSON.stringify({ ...payload, hash, algorithm: "ECDSA-P256-SHA256", publicKey, signature }, null, 2);
+    }
+
+    async function runVerify() {
+      resultEl.hidden = false;
+      try {
+        const parsed = JSON.parse(input.value);
+        const res = await LedgerGateClient.verifyReceipt(parsed);
+        if (res.valid) {
+          resultEl.dataset.state = "verified";
+          resultEl.textContent = `VERIFIED (${res.mode}): SHA-256 ${res.actualHash} and ECDSA P-256 signature match.`;
+        } else {
+          resultEl.dataset.state = "tampered";
+          resultEl.textContent = `TAMPERED: ${res.reason}${res.expectedHash ? ` | Expected: ${res.expectedHash.slice(0, 16)}… vs Actual: ${res.actualHash.slice(0, 16)}…` : ""}`;
+        }
+      } catch (e) {
+        resultEl.dataset.state = "tampered";
+        resultEl.textContent = `INVALID JSON: ${e.message}`;
+      }
+    }
+
+    document.getElementById("run-verify").addEventListener("click", runVerify);
+    document.getElementById("load-sample").addEventListener("click", async () => {
+      input.value = await makeSample();
+      await runVerify();
+    });
+    document.getElementById("tamper-sample").addEventListener("click", async () => {
+      if (!input.value.trim()) input.value = await makeSample();
+      const obj = JSON.parse(input.value);
+      if (obj.decisions?.[0]) obj.decisions[0].time = "Tue 14:00";
+      input.value = JSON.stringify(obj, null, 2);
+      await runVerify();
+    });
+  </script>
+</body>
+</html>
+

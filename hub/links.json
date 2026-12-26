@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "networks": {
+    "ledger_gate": {
+      "deploy": "https://ledger-gate-deploy.pages.dev/deploy_request",
+      "policy": "https://ledger-gate-policy.pages.dev/deploy_policy",
+      "maintenance": "https://ledger-gate-maintenance.pages.dev/maintenance_window"
+    }
+  }
+}

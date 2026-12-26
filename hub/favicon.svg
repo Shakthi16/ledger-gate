@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Riverton">
+  <rect width="64" height="64" rx="12" fill="#0F2B5C"/>
+  <g transform="translate(16.16 15.76) scale(0.08)" fill="#EAE5D9">
+    <path d="M216 242H500L585 357L501 470H404L397 462L470 374V322H300V381L371 464L300 555V648H216V530L292 434L216 335Z"/>
+    <path d="M332 383H434L383 446Z"/>
+    <path d="M383 486L424 540H341Z"/>
+    <path d="M416 491H503L611 648H521Z"/>
+  </g>
+</svg>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ledger Gate — 3D Topology Explorer</title>
+<meta name="claude:search" content="Secondary 3D explorer for Ledger Gate. Orbit the scene, inspect origin flags, and return to the security console.">
+<style>
+  :root { color-scheme: dark; --paper:#0A0E14; --ink:#E6E9EF; --soft:#8B93A1; --line:#262C36; --gold:#D29922; --card:rgba(19,24,34,.92);
+    --mono:"JetBrains Mono", ui-monospace, Menlo, monospace; }
+  @font-face { font-family:"JetBrains Mono"; src:url(./vendor/fonts/jbm.woff2) format("woff2"); font-display:swap; }
+  html, body { height:100%; margin:0; background:var(--paper); color:var(--ink); font-family:var(--mono); overflow:hidden; }
+  #stage { position:relative; height:100%; }
+  canvas, #map { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+  canvas[hidden] { display:none; }
+  #map[hidden] { display:none; }
+  #map { display:grid; place-items:center; padding:16px; box-sizing:border-box; }
+  #map svg { width:100%; height:100%; max-width:1100px; }
+  #map text { font:9px var(--mono); text-anchor:middle; fill:var(--ink); }
+  #map .st { font-weight:700; fill:#a3360d; }
+  #map .soil { fill:#8a6241; stroke:#5b3d27; stroke-width:2; }
+  #map [data-state=warn] .soil, #map [data-state=asking] .soil { stroke:#ff5a1f; stroke-width:5; }
+  #map [data-state=blocked] .soil { stroke:var(--gold); stroke-width:6; }
+  #map [data-state=sprayed] .soil { stroke:#3f8fc4; stroke-width:5; }
+  #map [data-state=freeze] .soil { stroke:#e9798f; stroke-width:5; }
+  #map g.on path { stroke:#ff5a1f; stroke-width:5; }
+  .vignette { position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at 50% 45%, transparent 58%, rgba(0,0,0,.45)); }
+  header { position:absolute; top:14px; left:16px; pointer-events:none; background:rgba(10,14,20,.92); border:1px solid var(--line); border-radius:4px; padding:12px 16px; }
+  header h1 { margin:0; font:700 clamp(18px,2.4vw,24px)/1.1 "Inter", system-ui, sans-serif; letter-spacing:-.02em; color:#E6E9EF; }
+  header p { margin:5px 0 0; font-size:11px; color:#A3ACB9; }
+  .back-link { display:inline-block; margin-top:8px; pointer-events:auto; color:#79C0FF; font:600 11px/1 var(--mono); letter-spacing:.06em; text-transform:uppercase; text-decoration:none; border-bottom:1px solid currentColor; }
+  .back-link:hover { color:#79C0FF; }
+  #caption { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); max-width:calc(100% - 32px); box-sizing:border-box;
+    background:var(--card); border:1px solid var(--line); border-radius:4px; padding:9px 14px; font-size:12px; opacity:0; transition:opacity .3s; pointer-events:none; }
+  #caption.show { opacity:1; }
+  #harness { display:none; position:absolute; top:14px; right:16px; width:236px; max-height:calc(100% - 28px); overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:4px; font-size:11px; }
+  html.dev-test #harness { display:block; }
+  #harness summary { padding:9px 12px; cursor:pointer; font-weight:700; }
+  #harness .body { padding:0 12px 12px; }
+  #harness h2 { font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--soft); margin:10px 0 5px; }
+  #harness .body div { display:flex; flex-wrap:wrap; gap:5px; }
+  button { font:11px var(--mono); color:var(--ink); background:#fffdf8; border:1px solid var(--line); border-radius:3px; padding:5px 8px; cursor:pointer; }
+  button:hover { border-color:var(--gold); }
+  button:focus-visible, summary:focus-visible { outline:2px solid #ff5a1f; outline-offset:1px; }
+  #harness .body > button { margin-top:10px; }
+  @media (max-width:700px) {
+    #harness { top:auto; bottom:12px; left:16px; right:16px; width:auto; max-height:55%; }
+    #caption { bottom:62px; width:max-content; }
+  }
+  #stats { margin-top:8px; color:var(--soft); }
+  #loading { position:absolute; inset:0; background:var(--paper); display:grid; place-content:center; transition:opacity .6s; font-size:12px; }
+  #loading.done { opacity:0; pointer-events:none; visibility:hidden; transition:opacity .6s, visibility 0s .6s; }
+  #loading p { margin:0 0 10px; font-weight:700; }
+  #loading ul { margin:0; padding:0; list-style:none; color:var(--soft); min-height:6em; }
+  /* embedded in the host page: no header, no test harness, full-frame scene */
+  html.embed header, html.embed #harness { display:none !important; }
+  html.embed #stage { height:100%; }
+  html.embed #caption { bottom:12px; }
+</style>
+<script src="./src/embed.js"></script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="view" aria-label="3D view of the shared farm. All actions are also available as buttons."></canvas>
+  <div id="map" hidden></div>
+  <div class="vignette"></div>
+  <header><h1>Ledger Gate</h1><p>Secondary 3D explorer · drag to orbit · scroll to zoom</p><a class="back-link" href="/">Back to app</a></header>
+  <div id="caption" role="status" aria-live="polite"></div>
+  <details id="harness"><summary>Test events</summary><div class="body"></div><div class="body" id="stats">measuring…</div></details>
+  <div id="loading"><p>Loading Ledger Gate 3D</p><ul id="assets"></ul></div>
+</div>
+<script type="module" src="./src/main.v228.js"></script>
+</body>
+</html>

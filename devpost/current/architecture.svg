@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Ledger Gate: four origins, one deploy decision</title>
+  <desc id="desc">A hub coordinates deploy, policy and maintenance advisors. The deploy origin requests a 14:00 hotfix. The policy origin vetoes it under P-12 during peak. The maintenance origin collides on the 20:00 migration window. The visitor approves at a P4 gate, and the hub seals an ECDSA P-256 / SHA-256 receipt.</desc>
+  <rect width="1600" height="1000" fill="#F5F1E8"/>
+  <text x="64" y="74" fill="#18212B" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="700">Four origins, one decision</text>
+  <text x="64" y="110" fill="#5B6660" font-family="Inter, Arial, sans-serif" font-size="19">No shared database. Each origin keeps its own policy. The hub composes the request; the visitor approves the irreversible part.</text>
+
+  <!-- hub -->
+  <g>
+    <rect x="80" y="220" width="390" height="300" rx="4" fill="#0F2B5C"/>
+    <text x="116" y="272" fill="#F5F1E8" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="1.4">COORDINATOR · COMMON ORIGIN</text>
+    <text x="116" y="320" fill="#FFFFFF" font-family="Motusera, Inter, Arial, sans-serif" font-size="34" font-weight="600">hub</text>
+    <text x="116" y="354" fill="#C9D6E8" font-family="Inter, Arial, sans-serif" font-size="17">ledger-gate.pages.dev</text>
+    <text x="116" y="404" fill="#E8EDF5" font-family="Inter, Arial, sans-serif" font-size="16">Serves the public manifest · enforces CORS</text>
+    <text x="116" y="432" fill="#E8EDF5" font-family="Inter, Arial, sans-serif" font-size="16">Holds consent · composes the network</text>
+  </g>
+
+  <!-- bees -->
+  <g>
+    <rect x="1080" y="150" width="456" height="190" rx="4" fill="#FFFFFF" stroke="#D8D2C4"/>
+    <text x="1116" y="198" fill="#5B6660" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.2">ADVISOR · BLOOM POLICY</text>
+    <text x="1116" y="240" fill="#18212B" font-family="Motusera, Inter, Arial, sans-serif" font-size="28" font-weight="600">policy.origin</text>
+    <text x="1116" y="276" fill="#5B6660" font-family="Inter, Arial, sans-serif" font-size="17">ledger-gate-policy.pages.dev</text>
+    <text x="1116" y="322" fill="#18212B" font-family="Inter, Arial, sans-serif" font-size="17">P-12 blocks deploys 12:00–18:00</text>
+    <text x="1116" y="346" fill="#18212B" font-family="Inter, Arial, sans-serif" font-size="17">during peak traffic.</text>
+  </g>
+
+  <!-- irrigation -->
+  <g>
+    <rect x="1080" y="390" width="456" height="190" rx="4" fill="#FFFFFF" stroke="#D8D2C4"/>
+    <text x="1116" y="438" fill="#5B6660" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.2">ADVISOR · WATER SLOT</text>
+    <text x="1116" y="480" fill="#18212B" font-family="Motusera, Inter, Arial, sans-serif" font-size="28" font-weight="600">maintenance.origin</text>
+    <text x="1116" y="516" fill="#5B6660" font-family="Inter, Arial, sans-serif" font-size="17">ledger-gate-maintenance.pages.dev</text>
+    <text x="1116" y="562" fill="#18212B" font-family="Inter, Arial, sans-serif" font-size="17">Claims 20:00 for 40 minutes;</text>
+    <text x="1116" y="586" fill="#18212B" font-family="Inter, Arial, sans-serif" font-size="17">a deploy would overlap the migration.</text>
+  </g>
+
+  <!-- pest -->
+  <g>
+    <rect x="1080" y="630" width="456" height="190" rx="4" fill="#FFFFFF" stroke="#D8D2C4"/>
+    <text x="1116" y="678" fill="#5B6660" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.2">ADVISOR · PEST PRESSURE</text>
+    <text x="1116" y="720" fill="#18212B" font-family="Motusera, Inter, Arial, sans-serif" font-size="28" font-weight="600">deploy.origin</text>
+    <text x="1116" y="756" fill="#5B6660" font-family="Inter, Arial, sans-serif" font-size="17">ledger-gate-deploy.pages.dev</text>
+    <text x="1116" y="802" fill="#18212B" font-family="Inter, Arial, sans-serif" font-size="17">Requests a hotfix at 14:00, peak.</text>
+  </g>
+
+  <!-- arrows: pest -> hub -->
+  <path d="M1080 720 H 470" stroke="#FF5A1F" stroke-width="3" fill="none"/>
+  <polygon points="470,714 446,720 470,726" fill="#FF5A1F"/>
+  <text x="690" y="694" fill="#B44314" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="700">request spray 06:00</text>
+
+  <!-- arrows: hub -> bees (veto) -->
+  <path d="M470 300 H 1080" stroke="#0F2B5C" stroke-width="3" fill="none"/>
+  <polygon points="1080,294 1104,300 1080,306" fill="#0F2B5C"/>
+  <text x="690" y="278" fill="#0F2B5C" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="700">P-12 freeze veto before write</text>
+
+  <!-- arrows: hub -> irrigation (collision) -->
+  <path d="M470 380 H 1080" stroke="#FF5A1F" stroke-width="3" fill="none"/>
+  <polygon points="1080,374 1104,380 1080,386" fill="#FF5A1F"/>
+  <text x="690" y="356" fill="#B44314" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="700">collision at 20:00</text>
+
+  <!-- human gate -->
+  <g>
+    <rect x="80" y="620" width="390" height="180" rx="4" fill="#FFFFFF" stroke="#0F2B5C" stroke-width="2"/>
+    <text x="116" y="668" fill="#0F2B5C" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.2">HUMAN APPROVAL · P4</text>
+    <text x="116" y="712" fill="#18212B" font-family="Motusera, Inter, Arial, sans-serif" font-size="27" font-weight="600">Choose water 06:00 Wed</text>
+    <text x="116" y="748" fill="#5B6660" font-family="Inter, Arial, sans-serif" font-size="17">or spray Wed 20:00.</text>
+    <text x="116" y="786" fill="#18212B" font-family="Inter, Arial, sans-serif" font-size="17">No write until the visitor confirms.</text>
+  </g>
+
+  <!-- arrows: hub -> human, human -> hub -->
+  <path d="M275 520 V 620" stroke="#0F2B5C" stroke-width="3" fill="none"/>
+  <polygon points="269,620 275,644 281,620" fill="#0F2B5C"/>
+  <text x="300" y="586" fill="#0F2B5C" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="700">irreversible gate</text>
+  <path d="M275 620 V 520" stroke="#5B6660" stroke-width="2" stroke-dasharray="6 6" fill="none"/>
+  <polygon points="269,520 275,496 281,520" fill="#5B6660"/>
+  <text x="300" y="506" fill="#5B6660" font-family="Inter, Arial, sans-serif" font-size="16">approve / cancel</text>
+
+  <!-- receipt -->
+  <g>
+    <rect x="80" y="850" width="390" height="100" rx="4" fill="#0F2B5C"/>
+    <text x="116" y="898" fill="#F5F1E8" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.2">SEALED RECEIPT</text>
+    <text x="116" y="936" fill="#FFFFFF" font-family="JetBrains Mono, Consolas, monospace" font-size="19">ECDSA P-256 · SHA-256</text>
+    <text x="116" y="966" fill="#C9D6E8" font-family="Inter, Arial, sans-serif" font-size="15">Inspect the JSON, verify, tamper one field, watch it fail.</text>
+  </g>
+  <path d="M275 800 V 850" stroke="#0F2B5C" stroke-width="3" fill="none"/>
+  <polygon points="269,850 275,874 281,850" fill="#0F2B5C"/>
+  <text x="300" y="838" fill="#0F2B5C" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="700">seal the decision</text>
+
+  <!-- footer note -->
+  <text x="80" y="990" fill="#5B6660" font-family="Inter, Arial, sans-serif" font-size="15">Closed allowlist: only bees, irrigation and pest; an out-of-network call is refused before send. BYOK keys stay in the browser, then go straight to the provider/router — never to a server.</text>
+</svg>

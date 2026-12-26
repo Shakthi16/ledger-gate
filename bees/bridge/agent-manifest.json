@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "deploy_policy"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

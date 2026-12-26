@@ -1,0 +1,84 @@
+{
+  "brand": "Ledger Gate",
+  "networks": [
+    {
+      "name": "ledger_gate",
+      "front_man": "ledger_gate_front",
+      "hocon": "./ledger_gate.network.json",
+      "description": "Coordinate the deploy, policy and maintenance origins on a production release and settle one deploy decision.",
+      "tags": ["agentified-website"],
+      "sample_queries": [
+        "What does deploy.origin want for the 14:00 hotfix?",
+        "Why did policy.origin refuse the 14:00 deploy?",
+        "What are the two ways to resolve the 20:00 collision?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+        "https://ledger-gate-policy.pages.dev",
+        "https://ledger-gate-maintenance.pages.dev",
+        "https://ledger-gate-deploy.pages.dev"
+      ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the deploy, policy and maintenance origins in allowed_peers, after the visitor agrees, plus this site's own page actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "ledger_gate",
+    "front_man": "ledger_gate_front",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0F2B5C"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "ledger_gate",
+        "front_man": "ledger_gate_front",
+        "aliases": ["ledger_gate", "ledger_gate_front"],
+        "url": "ledger_gate"
+      }
+    ],
+    "imports": [],
+    "link_updates": {"mode": "browser-local"}
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+          "get_gate_state",
+          "get_decision",
+          "propose_deploy",
+          "schedule_maintenance_wed",
+          "schedule_deploy_wed",
+          "cancel_deploy"
+        ],
+        "effects": {
+                  "irreversible": [
+                    "propose_deploy",
+                    "schedule_maintenance_wed",
+                    "schedule_deploy_wed",
+                    "cancel_deploy"
+                  ]
+                }
+      }
+}

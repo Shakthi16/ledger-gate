@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>On-call policy · Ledger Gate</title>
+  <meta name="description" content="The On-call Policy origin for production deploy freezes.">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./agent.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./">
+      <img src="./logo.svg" alt="" width="32" height="32">
+      <span>Ledger Gate · Policy</span>
+    </a>
+    <span class="mode-pill">Agent site</span>
+  </header>
+  <main>
+    <section class="peer-hero">
+      <p class="eyebrow">Agent origin</p>
+      <h1>On-call policy</h1>
+      <p>This origin publishes the On-call Policy agent network. The hub calls it after the visitor agrees on the consent card.</p>
+      <p class="peer-meta">Network: <code>bees_p07</code> · Front agent: <code>bees_advisor</code></p>
+    </section>
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the On-call Policy advisor</h2>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use this origin's published network directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><p>Ledger Gate · production deploy demo · fictional demo data · Apache-2.0</p></footer>
+</body>
+</html>

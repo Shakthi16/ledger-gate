@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "deploy_request",
+      "front_man": "deploy_requester",
+      "aliases": [
+        "deploy_request",
+        "deploy_requester"
+      ],
+      "url": "deploy_request"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

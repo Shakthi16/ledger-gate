@@ -1,0 +1,72 @@
+{
+  "brand": "Maintenance Window Advisor",
+  "networks": [
+    {
+      "name": "maintenance_window",
+      "front_man": "maintenance_coordinator",
+      "hocon": "./maintenance_window.network.json",
+      "description": "The Maintenance Window advisor for production deploy collisions.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "What do you advise for a 20:00 deployment collision?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and this advisor only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "maintenance_window",
+    "front_man": "maintenance_coordinator",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0F2B5C"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "maintenance_window",
+        "front_man": "maintenance_coordinator",
+        "aliases": [
+          "maintenance_window",
+          "maintenance_coordinator"
+        ],
+        "url": "maintenance_window"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_maintenance_state"
+    ]
+  }
+}

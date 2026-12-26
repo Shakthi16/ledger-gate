@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "ledger_gate",
+      "front_man": "ledger_gate_front",
+      "aliases": [
+        "ledger_gate",
+        "ledger_gate_front"
+      ],
+      "url": "ledger_gate"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

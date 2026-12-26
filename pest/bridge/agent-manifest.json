@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "deploy_request"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

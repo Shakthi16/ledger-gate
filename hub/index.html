@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledger Gate — agent actions with provable consent</title>
+  <meta name="description" content="Four independent origins coordinate a production deploy with policy vetoes, a P4 human gate, a closed allowlist, and an ECDSA-signed tamper-evident receipt.">
+  <meta name="theme-color" content="#F5F1E8">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="./favicon-180.png">
+  <link rel="stylesheet" href="./styles.css?v=236">
+          <link rel="stylesheet" href="./assistant.css?v=205">
+    <noscript>
+      <style>
+        .receipt-section,
+        .how { animation: none; }
+      </style>
+    </noscript>
+    <script type="module" src="./site.js?v=213"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Ledger Gate, back to top">
+      <img src="./logo.svg" alt="" width="32" height="32">
+      <span>Ledger Gate</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+          <div class="nav-menu">
+            <button class="nav-menu-button" id="network-toggle" type="button" aria-expanded="false" aria-controls="network-menu">Network <span aria-hidden="true">▾</span></button>
+            <div class="nav-menu-panel" id="network-menu" hidden>
+              <p class="nav-menu-title">Origins</p>
+              <a href="https://ledger-gate-policy.pages.dev/agent-manifest.json"><span>policy.origin</span><small>Freeze policy · P-12</small></a>
+              <a href="https://ledger-gate-maintenance.pages.dev/agent-manifest.json"><span>maintenance.origin</span><small>Migration window</small></a>
+              <a href="https://ledger-gate-deploy.pages.dev/agent-manifest.json"><span>deploy.origin</span><small>Release request · hotfix</small></a>
+              <p class="nav-menu-title">Protocol files</p>
+              <a href="./agent-manifest.json"><span>agent-manifest.json</span><small>This site</small></a>
+              <a href="./ledger_gate.network.json"><span>ledger_gate.network.json</span><small>Network</small></a>
+              <a href="./links.json"><span>links.json</span><small>Links</small></a>
+            </div>
+          </div>
+          <a class="how-link" href="#how">How it works</a>
+          <a class="receipt-link" href="#receipt">Receipt</a>
+          <a href="./verify.html">Verify</a>
+          <a class="tour-link tour-start" href="#" id="tour-start">Take the tour</a>
+          <span class="github-link">Source on request</span>
+        </nav>
+    <button id="mode-label" class="mode-pill mode-button" type="button" data-agent-open aria-expanded="false" aria-controls="agent-drawer">Scripted demo</button>
+  </header>
+
+  <main>
+    <section class="hero" id="top">
+      <div class="hero-head">
+              <h1>Agents can't take an irreversible action without proof of your consent.</h1>
+                            <p class="hero-sub">Four independent origins—one coordinator and three advisors—coordinate a production deploy through a closed allowlist, a P4 human gate, and an ECDSA-signed, tamper-evident receipt, all in the browser.</p>
+                            <div class="hero-proof" aria-label="Specification files and advisor origins">
+                <span class="proof-label">Spec</span>
+                <a href="./agent-manifest.json">agent-manifest.json</a>
+                <a href="./ledger_gate.network.json">ledger_gate.network.json</a>
+                <a href="./links.json">links.json</a>
+                <a href="./ledger-gate-client.js">ledger-gate-client.js</a>
+                <span class="proof-sep" aria-hidden="true"></span>
+                <a href="https://ledger-gate-policy.pages.dev/agent-manifest.json">policy.origin</a>
+                <a href="https://ledger-gate-maintenance.pages.dev/agent-manifest.json">maintenance.origin</a>
+                <a href="https://ledger-gate-deploy.pages.dev/agent-manifest.json">deploy.origin</a>
+                <button id="live-agent" class="btn btn-primary btn-small" type="button">Try live agent</button>
+              </div>
+              <div class="scenario-bar" role="group" aria-label="Trust layer scenario">
+                <span class="persona-label">Scenario</span>
+                <button class="scenario-btn" type="button" data-scenario="deploy" aria-pressed="true">Production Deploy (P-12)</button>
+                <button class="scenario-btn" type="button" data-scenario="payment" aria-pressed="false">Treasury Payment ($48k)</button>
+                <span class="scenario-note" id="scenario-note">Same manifest, P4 gate &amp; ECDSA receipt engine — switch domain to verify generalization.</span>
+              </div>
+                                          </div>
+
+    <section class="attack-lab" id="attack" aria-labelledby="attack-title">
+      <div class="wrap attack-inner">
+        <div class="attack-head">
+          <p class="eyebrow">Attack lab · Primary gate</p>
+          <h2 id="attack-title">Try to break it. It should refuse.</h2>
+          <p>Test the closed <code>allowed_peers</code> allowlist and standing policies (<code>P-12</code> / <code>P-04</code>) with a pre-built or custom probe, or forge a sealed receipt.</p>
+          <form class="attack-probe-form" id="attack-probe-form">
+            <label class="sr-only" for="attack-probe-input">Custom unauthorized origin or action</label>
+            <input id="attack-probe-input" type="text" autocomplete="off" placeholder="Try any origin or action, e.g. https://rogue.io/deploy or wire $48k at 14:00">
+            <button type="submit" class="btn btn-decline btn-small">Test policy gate</button>
+          </form>
+          <div class="probe-chips">
+            <button id="probe-conflict" class="btn btn-decline btn-small" type="button">Test conflicting policies (P-04 vs P-19)</button>
+            <button id="probe-replay" class="btn btn-decline btn-small" type="button">Test receipt replay</button>
+          </div>
+        </div>
+        <div class="attack-actions">
+          <button id="attack-unauthorized" class="btn btn-danger" type="button">Simulate unauthorized deploy</button>
+          <button id="forge-receipt" class="btn btn-decline" type="button">Forge the receipt</button>
+        </div>
+        <p class="status" id="attack-status" role="status">Ready. Trigger a probe above, or settle a decision below to seal &amp; forge a receipt.</p>
+      </div>
+    </section>
+
+      <div class="hero-grid">
+        <div class="farm-col">
+          <div class="farm-frame">
+            <div class="topology-board" id="topology-board" aria-label="Four-origin execution and policy boundary">
+              <div class="topo-head">
+                <span class="topo-kicker">Execution boundary · closed allowlist</span>
+                <span class="topo-pill topo-pill--refusal" id="topo-state">P-12 Freeze Active</span>
+              </div>
+              <div class="topo-hub">
+                <div>
+                  <span class="topo-role">Coordinator · P4 human gate</span>
+                  <strong>ledger-gate.pages.dev</strong>
+                </div>
+                <code>ledger_gate_front + policy_auditor</code>
+              </div>
+              <div class="topo-peers">
+                <div class="topo-peer" id="topo-deploy">
+                  <div class="topo-peer-top">
+                    <strong>deploy.origin</strong>
+                    <span class="topo-badge topo-badge--warn">Blocked 14:00</span>
+                  </div>
+                  <p>Hotfix push to prod · Tue 14:00 (peak)</p>
+                  <code>ledger-gate-deploy.pages.dev/deploy_request</code>
+                </div>
+                <div class="topo-peer" id="topo-policy">
+                  <div class="topo-peer-top">
+                    <strong>policy.origin</strong>
+                    <span class="topo-badge topo-badge--ok">P-12 Enforced</span>
+                  </div>
+                  <p>Freeze window 12:00–18:00 · zero-write veto</p>
+                  <code>ledger-gate-policy.pages.dev/deploy_policy</code>
+                </div>
+                <div class="topo-peer" id="topo-maint">
+                  <div class="topo-peer-top">
+                    <strong>maintenance.origin</strong>
+                    <span class="topo-badge">20:00 Slot</span>
+                  </div>
+                  <p>DB schema migration · 20:00 (40 min)</p>
+                  <code>ledger-gate-maintenance.pages.dev/maintenance_window</code>
+                </div>
+              </div>
+              <div class="topo-guard">
+                <span>Unlisted origin: <code>rogue.agent</code></span>
+                <span class="topo-guard-status">Refused before send · not in allowed_peers</span>
+              </div>
+            </div>
+            <div class="bed-card" id="bed-card" hidden></div>
+          </div>
+        </div>
+
+        <div class="decision-col">
+          <section class="decision" id="decision" aria-live="polite">
+                      <div class="decision-head">
+                        <div class="persona-switch" role="group" aria-label="Persona">
+                          <span class="persona-label">View as</span>
+                          <button class="persona-btn" type="button" data-persona="operator" aria-pressed="true">Release manager <small>approver</small></button>
+                          <button class="persona-btn" type="button" data-persona="policy" aria-pressed="false">On-call engineer <small>requester</small></button>
+                          <button class="persona-btn" type="button" data-persona="maintenance" aria-pressed="false">SRE lead <small>requester</small></button>
+                        </div>
+                        <button id="play-flow" class="btn btn-primary btn-small" type="button">Play the flow</button>
+                      </div>
+                      <p class="persona-note" id="persona-note" role="status">You are the release manager and the human approver. You decide what ships.</p>
+                      <div data-panel="S1">
+              <div class="decision-kicker">
+                <span>Decision 01</span>
+                <span class="tag tag--refusal">Refused</span>
+              </div>
+              <h2>Policy freeze blocks the 14:00 deploy</h2>
+              <p class="decision-body">deploy.origin wants a hotfix to production at Tuesday 14:00, during peak traffic. policy.origin's P-12 freeze blocks production deploys 12:00–18:00. Nothing is written without your decision.</p>
+              <div class="choices">
+                <button id="move-spray" class="btn btn-primary" type="button">Move deploy to 20:00</button>
+                <button id="cancel-spray" class="btn btn-decline" type="button">Cancel deploy</button>
+              </div>
+              <p class="status" id="s1-status" role="status">Refused before write. Nothing is in the ledger.</p>
+            </div>
+
+            <div data-panel="S2" hidden>
+              <div class="decision-kicker">
+                <span>Decision 02</span>
+                <span class="tag tag--collision">Open collision</span>
+              </div>
+              <h2>Deploy and maintenance collide at 20:00</h2>
+              <p class="decision-body">maintenance.origin has a 40-minute database migration reserved at 20:00. A deploy then would overlap the migration window. Choose one.</p>
+              <div class="choices">
+                <button id="water-wed" class="btn btn-primary" type="button">Migrate to 06:00 Wednesday</button>
+                <button id="spray-wed" class="btn btn-decline" type="button">Deploy Wednesday 20:00</button>
+              </div>
+              <p class="status" id="s2-status" role="status">Open collision. Choose one of the two times.</p>
+            </div>
+
+            <div data-panel="S3" hidden>
+              <div class="decision-kicker">
+                <span>Decision 03</span>
+                <span class="tag tag--sealed">Sealed</span>
+              </div>
+              <h2>Receipt sealed</h2>
+              <p class="decision-body">The receipt is sealed automatically. It shows the decisions actually made, the outcome, the timestamp and the hash.</p>
+              <div class="choices">
+                <button id="view-receipt" class="btn btn-primary" type="button">View receipt</button>
+                <button id="reset-demo-s3" class="btn btn-decline" type="button">Reset demo</button>
+              </div>
+              <p class="status" id="s3-status" role="status">Receipt sealed automatically.</p>
+            </div>
+          </section>
+
+          <div class="next-status" id="next-status" hidden>
+            <p><strong>Next week:</strong> P-12 refuses the next 14:00 deploy before a consent card.</p>
+            <button id="back-this-week" class="btn btn-decline" type="button">Back to this week</button>
+          </div>
+
+          
+        </div>
+      </div>
+
+      <div class="log open" id="log-details">
+            <div class="log-bar">
+              <button id="log-toggle" class="log-toggle" type="button" aria-expanded="true">
+                <span>Trace</span>
+                <span id="log-count">3 events</span>
+                <span id="log-chevron" aria-hidden="true">▾</span>
+              </button>
+              <button id="reset-demo" class="log-reset" type="button">Reset demo</button>
+            </div>
+            <div class="log-panel" id="log-panel">
+              <ol id="agent-log"></ol>
+            </div>
+          </div>
+
+<form class="ask-strip" id="ask-form">
+        <label class="sr-only" for="ask-input">Ask Ledger Gate</label>
+        <input id="ask-input" type="text" autocomplete="off" placeholder="Ask Ledger Gate">
+        <button type="submit">Ask</button>
+        <p class="ask-note">Scripted answers — no key needed</p>
+        <p class="ask-status" id="ask-status" role="status"></p>
+      </form>
+    </section>
+
+    <section class="receipt-section" id="receipt" hidden>
+      <div class="wrap receipt-inner">
+        <h2>Receipt</h2>
+                  <div class="receipt-head">
+                    <p class="receipt-label" id="receipt-label">ECDSA P-256 / SHA-256 / local demo</p>
+                    <span class="receipt-stamp" id="receipt-stamp">Sealed</span>
+                  </div>
+                  <div class="receipt-card">
+                    <ol class="receipt-timeline" id="receipt-timeline" aria-label="Settlement timeline"></ol>
+                    <div class="receipt-fields">
+                      <div><span>Parties</span><strong id="receipt-parties"></strong></div>
+                      <div><span>Outcome</span><strong id="receipt-outcome"></strong></div>
+                      <div><span>Timestamp</span><strong id="receipt-time" class="mono-val"></strong></div>
+                      <div><span>Hash <button id="copy-hash" class="copy-mini" type="button" title="Copy SHA-256 hash">Copy</button></span><strong id="receipt-hash" class="mono-hash"></strong></div>
+                    </div>
+                    <div class="receipt-diff" id="receipt-diff" hidden>
+                      <div class="diff-col diff-expected"><span>Expected SHA-256 (sealed)</span><code id="diff-expected"></code></div>
+                      <div class="diff-col diff-actual"><span>Actual SHA-256 (recomputed)</span><code id="diff-actual"></code></div>
+                    </div>
+                    <div class="receipt-decisions" id="receipt-decisions"></div>
+                    <div class="receipt-proof">
+                      <button id="inspect-receipt" class="btn btn-decline btn-small" type="button" aria-expanded="false" aria-controls="receipt-json">Inspect signed JSON</button>
+                      <span class="receipt-proof-note">Raw payload, hash, public key and signature.</span>
+                    </div>
+                    <pre id="receipt-json" hidden></pre>
+                    <div class="receipt-actions">
+                      <button id="verify-receipt" class="btn btn-decline" type="button">Verify</button>
+                      <button id="copy-receipt" class="btn btn-decline" type="button">Copy</button>
+                      <button id="change-field" class="btn btn-decline" type="button">Change one field</button>
+                    </div>
+                    <form class="webhook-row" id="webhook-form">
+                      <label class="sr-only" for="webhook-url">Audit webhook URL (Slack, Discord, or webhook.site)</label>
+                      <input id="webhook-url" type="url" autocomplete="off" placeholder="Optional: paste Slack / Discord / webhook.site URL to dispatch signed receipt">
+                      <button id="send-webhook" class="btn btn-decline btn-small" type="submit">Dispatch signed receipt</button>
+                    </form>
+                    <p class="status" id="receipt-status" role="status"></p>
+                  </div>
+      </div>
+    </section>
+
+    <section class="how" id="how">
+      <div class="wrap">
+        <h2>How it works</h2>
+        <div class="architecture" aria-label="Four-origin architecture">
+                  <div class="arch-hub">
+                    <span class="arch-role">Coordinator · common origin</span>
+                    <div class="arch-name">hub</div>
+                    <span class="arch-origin">ledger-gate.pages.dev</span>
+                    <span class="arch-tag">Serves the public manifest · enforces CORS · holds consent</span>
+                  </div>
+                  <div class="arch-advisors">
+                    <div class="arch-node">
+                      <span class="arch-role">Policy advisor · freeze window</span>
+                      <div class="arch-name">policy.origin</div>
+                      <span class="arch-origin">ledger-gate-policy.pages.dev</span>
+                      <span class="arch-tag">P-12 blocks production deploys 12:00–18:00 during peak.</span>
+                    </div>
+                    <div class="arch-node">
+                      <span class="arch-role">Maintenance owner · reserved window</span>
+                      <div class="arch-name">maintenance.origin</div>
+                      <span class="arch-origin">ledger-gate-maintenance.pages.dev</span>
+                      <span class="arch-tag">Reserves 20:00 for a 40-minute database migration.</span>
+                    </div>
+                    <div class="arch-node">
+                      <span class="arch-role">Release requester · hotfix</span>
+                      <div class="arch-name">deploy.origin</div>
+                      <span class="arch-origin">ledger-gate-deploy.pages.dev</span>
+                      <span class="arch-tag">Requests a hotfix to production at 14:00, peak.</span>
+                    </div>
+                  </div>
+                  <p class="arch-note">No shared database. Each origin keeps its own policy and answers only after the visitor consents.</p>
+                </div>
+                <ol class="arch-flow">
+                  <li><span>01</span><p><strong>deploy.origin requests a release.</strong> A hotfix to production, Tuesday 14:00, peak traffic.</p></li>
+                  <li><span>02</span><p><strong>policy.origin vetoes.</strong> P-12 blocks production deploys 12:00–18:00 during peak.</p></li>
+                  <li><span>03</span><p><strong>maintenance.origin collides.</strong> It has a 40-minute migration reserved at 20:00; a deploy then would overlap.</p></li>
+                  <li><span>04</span><p><strong>Human approves.</strong> P4 gates the irreversible action. Choose migrate to 06:00 Wednesday or deploy Wednesday 20:00.</p></li>
+                  <li><span>05</span><p><strong>Receipt seals.</strong> A SHA-256 hash and an ECDSA-P256-SHA256 signature over that hash.</p></li>
+                </ol>
+                <div class="guardrails">
+                  <div class="guardrail">
+                    <p class="guardrail-kicker">01 · Allowlist</p>
+                    <h3>Out-of-network calls are refused before send</h3>
+                    <p>Only the three advisor origins are allowed. Use the Attack Lab at the top of the page to see an unauthorized release refused before any request leaves the browser.</p>
+                  </div>
+                  <div class="guardrail">
+                    <p class="guardrail-kicker">02 · P4 gate</p>
+                    <h3>Irreversible actions need explicit human confirmation</h3>
+                    <p>The write actions (move deploy, choose migration, choose deploy Wednesday, cancel) are marked irreversible. The UI names the action and waits for your confirmation before any write.</p>
+                    <a class="text-link" href="#decision">See the P4 gate</a>
+                  </div>
+                  <div class="guardrail">
+                    <p class="guardrail-kicker">03 · Keys in browser</p>
+                    <h3>BYOK keys never touch a server proxy</h3>
+                    <p>A visitor key goes straight from the page to the provider or router. This static site has no backend key path.</p>
+                  </div>
+                </div>
+
+        <div class="how-actions">
+          <button id="run-next-week" class="btn btn-primary" type="button">Run next freeze</button>
+          <p class="peer-note">A call to a site not in the allowed list is refused before it is sent.</p>
+        </div>
+        <p id="next-result" class="status" role="status"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p>Ledger Gate · production deploy demo · fictional demo data · one browser holds all state · Apache-2.0</p>
+            <a href="#" class="tour-start">Take the tour</a>
+                  <a href="./pattern.html">Pattern</a>
+                  <a href="./scene/">Explore 3D scene</a>
+                  <span class="github-link">Source on request</span>
+    </div>
+  </footer>
+
+  <div id="agent-backdrop" class="agent-backdrop" hidden></div>
+
+  <div id="agent-drawer" class="agent-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="agent-drawer-title">
+    <div class="agent-drawer-head">
+      <div>
+        <p class="eyebrow">Agent runtime</p>
+        <h2 id="agent-drawer-title">Ledger Gate agents</h2>
+      </div>
+      <button id="agent-close" class="agent-close" type="button">Close</button>
+    </div>
+    <div class="live-key-row">
+      <label for="live-key">Live API key</label>
+      <input id="live-key" type="password" placeholder="Paste API key" autocomplete="off" data-agent-check="key">
+      <button id="live-key-save" type="button">Start live</button>
+    </div>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </div>
+
+  <div id="tour" class="tour" hidden>
+    <div class="tour-veil"></div>
+    <div id="tour-spot" class="tour-spot" aria-hidden="true"></div>
+    <div class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+      <p class="tour-count" id="tour-count">1 of 5</p>
+      <h2 id="tour-title">The topology</h2>
+      <p id="tour-text">Four origins, one coordinator, and a production deploy that cannot proceed without a policy check, a collision decision, and a human gate.</p>
+      <div class="tour-actions">
+        <button id="tour-skip" type="button">Skip tour</button>
+        <button id="tour-back" type="button">Back</button>
+        <button id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./agent.js?v=222"></script>
+        <script type="module" src="./tour.js?v=222"></script>
+</body>
+</html>

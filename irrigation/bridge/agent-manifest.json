@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "maintenance_window"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

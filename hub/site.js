@@ -1292,13 +1292,17 @@ function bind() {
       setStatus("receipt-status", "External NandaSeal verification declined at consent gate.");
       return;
     }
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
     try {
-      const res = await fetch("https://cocvn157.github.io/nanda-seal/agent-manifest.json");
+      const res = await fetch("https://cocvn157.github.io/nanda-seal/agent-manifest.json", { signal: controller.signal });
+      clearTimeout(timer);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       setStatus("receipt-status", `Verified by an independent third-party agent (${data.brand || "NandaSeal Trust Studio"} on cocvn157.github.io), not by us · network: ${data.networks?.[0]?.name || "nanda_seal_verifier"}.`);
     } catch (err) {
-      setStatus("receipt-status", `Independent verifier cocvn157.github.io unreachable (${err.message || "network error"}) — fallback: verified locally via LedgerGateClient.`);
+      clearTimeout(timer);
+      setStatus("receipt-status", `Independent verifier cocvn157.github.io unreachable or timed out (${err.name === "AbortError" ? "5s timeout" : err.message || "network error"}) — fallback: verified locally via LedgerGateClient.`);
     }
   });
   document.querySelectorAll(".scenario-btn").forEach((btn) => {

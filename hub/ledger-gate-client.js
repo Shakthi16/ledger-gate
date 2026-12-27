@@ -1,6 +1,9 @@
-// Drop-in zero-dependency client for Ledger Gate trust primitives.
+// Drop-in zero-dependency client & <ledger-gate> Web Component for Ledger Gate.
 // Import from any agentic website:
 //   import { LedgerGateClient } from "https://ledger-gate.pages.dev/ledger-gate-client.js";
+// Or drop in HTML:
+//   <script type="module" src="https://ledger-gate.pages.dev/ledger-gate-client.js"></script>
+//   <ledger-gate action="Deploy prod hotfix" policy="P-12"></ledger-gate>
 
 export class LedgerGateClient {
   static async sha256Hex(text) {
@@ -17,6 +20,16 @@ export class LedgerGateClient {
     } catch {
       return { ok: false, reason: "Invalid target URL" };
     }
+  }
+
+  static async signAction(action, policy = "P4-gate") {
+    const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+    const payload = { action, policy, approvedBy: "human", settledAt: new Date().toISOString() };
+    const hash = await LedgerGateClient.sha256Hex(JSON.stringify(payload));
+    const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, kp.privateKey, new TextEncoder().encode(hash));
+    const signature = btoa(String.fromCharCode(...new Uint8Array(sig)));
+    const publicKey = await crypto.subtle.exportKey("jwk", kp.publicKey);
+    return { ...payload, hash, algorithm: "ECDSA-P256-SHA256", publicKey, signature };
   }
 
   static async verifyReceipt(receipt) {
@@ -56,3 +69,37 @@ export class LedgerGateClient {
   }
 }
 
+export class LedgerGateElement extends HTMLElement {
+  connectedCallback() {
+    if (this.shadowRoot) return;
+    const action = this.getAttribute("action") || "Irreversible write";
+    const policy = this.getAttribute("policy") || "P4-gate";
+    const root = this.attachShadow({ mode: "open" });
+    root.innerHTML = `
+      <style>
+        .lg { font-family: ui-monospace, monospace; background:#0A0E14; color:#E6E9EF; border:1px solid #262C36; border-radius:4px; padding:12px; font-size:12px; }
+        .lg-row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+        button { background:#2563EB; color:#fff; border:0; border-radius:4px; padding:6px 12px; font:inherit; cursor:pointer; }
+        .out { margin-top:8px; color:#56D364; word-break:break-all; }
+      </style>
+      <div class="lg">
+        <div class="lg-row">
+          <span><strong>[${policy}]</strong> ${action}</span>
+          <button type="button">Approve &amp; Sign Receipt</button>
+        </div>
+        <div class="out" hidden></div>
+      </div>`;
+    const btn = root.querySelector("button");
+    const out = root.querySelector(".out");
+    btn.addEventListener("click", async () => {
+      const receipt = await LedgerGateClient.signAction(action, policy);
+      out.hidden = false;
+      out.textContent = `SEALED ${receipt.algorithm} · SHA-256 ${receipt.hash.slice(0, 16)}…`;
+      this.dispatchEvent(new CustomEvent("ledger-gate:sealed", { detail: receipt, bubbles: true }));
+    });
+  }
+}
+
+if (typeof customElements !== "undefined" && !customElements.get("ledger-gate")) {
+  customElements.define("ledger-gate", LedgerGateElement);
+}

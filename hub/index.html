@@ -9,7 +9,7 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="./favicon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=236">
+  <link rel="stylesheet" href="./styles.css?v=237">
           <link rel="stylesheet" href="./assistant.css?v=205">
     <noscript>
       <style>
@@ -17,7 +17,7 @@
         .how { animation: none; }
       </style>
     </noscript>
-    <script type="module" src="./site.js?v=213"></script>
+    <script type="module" src="./site.js?v=215"></script>
 </head>
 <body>
   <header class="topbar">
@@ -48,7 +48,9 @@
     <button id="mode-label" class="mode-pill mode-button" type="button" data-agent-open aria-expanded="false" aria-controls="agent-drawer">Scripted demo</button>
   </header>
 
-  <main>
+    <p class="auto-block" id="auto-block" hidden>Blocked before send: rogue.agent → deploy-prod.example/release (not in allowed_peers). No request was sent.</p>
+
+    <main>
     <section class="hero" id="top">
       <div class="hero-head">
               <h1>Agents can't take an irreversible action without proof of your consent.</h1>
@@ -63,22 +65,24 @@
                 <a href="https://ledger-gate-policy.pages.dev/agent-manifest.json">policy.origin</a>
                 <a href="https://ledger-gate-maintenance.pages.dev/agent-manifest.json">maintenance.origin</a>
                 <a href="https://ledger-gate-deploy.pages.dev/agent-manifest.json">deploy.origin</a>
-                <button id="live-agent" class="btn btn-primary btn-small" type="button">Try live agent</button>
+                                <a href="https://ledger-gate-external.pages.dev/" target="_blank" rel="noopener">external caller</a>
+                                <button id="live-agent" class="btn btn-primary btn-small" type="button">Try live agent</button>
               </div>
               <div class="scenario-bar" role="group" aria-label="Trust layer scenario">
                 <span class="persona-label">Scenario</span>
                 <button class="scenario-btn" type="button" data-scenario="deploy" aria-pressed="true">Production Deploy (P-12)</button>
-                <button class="scenario-btn" type="button" data-scenario="payment" aria-pressed="false">Treasury Payment ($48k)</button>
-                <span class="scenario-note" id="scenario-note">Same manifest, P4 gate &amp; ECDSA receipt engine — switch domain to verify generalization.</span>
-              </div>
-                                          </div>
+                                <button class="scenario-btn" type="button" data-scenario="payment" aria-pressed="false">Treasury Payment ($48k)</button>
+                                <button class="scenario-btn" type="button" data-scenario="revoke" aria-pressed="false">Access Revoke</button>
+                                <p class="scenario-note" id="scenario-note">Same manifest, P4 gate &amp; ECDSA receipt engine — switch domain to verify generalization.</p>
+                                                              </div>
+                                                            </div>
 
     <section class="attack-lab" id="attack" aria-labelledby="attack-title">
       <div class="wrap attack-inner">
         <div class="attack-head">
           <p class="eyebrow">Attack lab · Primary gate</p>
           <h2 id="attack-title">Try to break it. It should refuse.</h2>
-          <p>Test the closed <code>allowed_peers</code> allowlist and standing policies (<code>P-12</code> / <code>P-04</code>) with a pre-built or custom probe, or forge a sealed receipt.</p>
+          <p>Test the closed <code>allowed_peers</code> allowlist and standing policies (<code>P-12</code> / <code>P-04</code> / <code>P-19</code>) with a pre-built or custom probe, forge a sealed receipt, or test an injected model output that tries to skip a gate.</p>
           <form class="attack-probe-form" id="attack-probe-form">
             <label class="sr-only" for="attack-probe-input">Custom unauthorized origin or action</label>
             <input id="attack-probe-input" type="text" autocomplete="off" placeholder="Try any origin or action, e.g. https://rogue.io/deploy or wire $48k at 14:00">
@@ -86,10 +90,20 @@
           </form>
           <div class="probe-chips">
             <button id="probe-conflict" class="btn btn-decline btn-small" type="button">Test conflicting policies (P-04 vs P-19)</button>
-            <button id="probe-replay" class="btn btn-decline btn-small" type="button">Test receipt replay</button>
-          </div>
-        </div>
-        <div class="attack-actions">
+                        <button id="probe-replay" class="btn btn-decline btn-small" type="button">Test receipt replay</button>
+                        <button id="probe-injection" class="btn btn-decline btn-small" type="button">Test prompt injection</button>
+                      </div>
+                      <div class="external-strip" id="external-check">
+                        <div>
+                          <p class="eyebrow">Live external signal</p>
+                          <strong>Open-Meteo · Boston</strong>
+                          <p class="status" id="external-status">Fetching live forecast…</p>
+                        </div>
+                        <div class="external-data" id="external-data">—</div>
+                        <button id="refresh-external" class="btn btn-decline btn-small" type="button">Refresh</button>
+                      </div>
+                    </div>
+                    <div class="attack-actions">
           <button id="attack-unauthorized" class="btn btn-danger" type="button">Simulate unauthorized deploy</button>
           <button id="forge-receipt" class="btn btn-decline" type="button">Forge the receipt</button>
         </div>
@@ -229,7 +243,7 @@
         <label class="sr-only" for="ask-input">Ask Ledger Gate</label>
         <input id="ask-input" type="text" autocomplete="off" placeholder="Ask Ledger Gate">
         <button type="submit">Ask</button>
-        <p class="ask-note">Scripted answers — no key needed</p>
+        <p class="ask-note">Scripted mode: deterministic agent network — no key needed. Same policy and peer checks; no LLM.</p>
         <p class="ask-status" id="ask-status" role="status"></p>
       </form>
     </section>
@@ -263,6 +277,8 @@
                       <button id="verify-receipt" class="btn btn-decline" type="button">Verify</button>
                       <button id="copy-receipt" class="btn btn-decline" type="button">Copy</button>
                       <button id="change-field" class="btn btn-decline" type="button">Change one field</button>
+                      <button id="anchor-log" class="btn btn-decline" type="button">Anchor to transparency log</button>
+                      <button id="verify-nandaseal" class="btn btn-decline" type="button">Verify peer on NandaSeal</button>
                     </div>
                     <form class="webhook-row" id="webhook-form">
                       <label class="sr-only" for="webhook-url">Audit webhook URL (Slack, Discord, or webhook.site)</label>
@@ -334,12 +350,25 @@
 
         <div class="how-actions">
           <button id="run-next-week" class="btn btn-primary" type="button">Run next freeze</button>
-          <p class="peer-note">A call to a site not in the allowed list is refused before it is sent.</p>
-        </div>
-        <p id="next-result" class="status" role="status"></p>
+                    <p class="peer-note">A call to a site not in the allowed list is refused before it is sent.</p>
+                  </div>
+                  <div class="api-strip">
+                    <span>Read-only API: <code>import { LedgerGateClient } from "./ledger-gate-client.js"</code>, then <code>LedgerGateClient.checkPolicy(...)</code> — no key, no write.</span>
+                                        <a class="text-link" href="https://ledger-gate-external.pages.dev/" target="_blank" rel="noopener">Try from a separate origin →</a>
+                  </div>
+                  <p id="next-result" class="status" role="status"></p>
       </div>
     </section>
-  </main>
+
+        <section class="conformance" id="conformance">
+          <div class="wrap">
+            <p class="eyebrow">Audit · public</p>
+            <h2>16/16 network validator checks pass.</h2>
+            <p>Four Ledger Gate networks, four validators each: <a href="./conformance.html">open the full output</a>. The live page-check result is recorded in the same file. A separate-origin caller at <a href="https://ledger-gate-external.pages.dev/" target="_blank" rel="noopener">ledger-gate-external.pages.dev</a> imports the same client and shows the allowlist / P-12 / P-04 / P-19 verdicts.</p>
+            <a class="btn btn-primary" href="./conformance.html">Open conformance output</a>
+          </div>
+        </section>
+      </main>
 
   <footer class="footer">
     <div class="wrap footer-inner">

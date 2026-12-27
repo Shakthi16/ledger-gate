@@ -22,7 +22,8 @@
   "allowed_peers": [
         "https://ledger-gate-policy.pages.dev",
         "https://ledger-gate-maintenance.pages.dev",
-        "https://ledger-gate-deploy.pages.dev"
+        "https://ledger-gate-deploy.pages.dev",
+        "https://cocvn157.github.io"
       ],
   "peer_policy": {
     "mode": "closed",
@@ -33,8 +34,8 @@
     "protocol": "nsdeploy-agent-mcp/v1",
     "network": "ledger_gate",
     "front_man": "ledger_gate_front",
-    "available": false,
-    "reason": "This is a static bundle; a public MCP facade requires an application host."
+    "available": true,
+    "endpoint": "https://ledger-gate.pages.dev/mcp"
   },
   "theme": {
     "primary": "#0F2B5C"
@@ -58,7 +59,7 @@
     "browser_mock": false,
     "direct_byok": true,
     "direct_mcp_requires_cors": true,
-    "public_mcp_facade": false
+    "public_mcp_facade": true
   },
   "actions": {
     "version": 1,

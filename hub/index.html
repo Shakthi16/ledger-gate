@@ -54,7 +54,7 @@
     <section class="hero" id="top">
       <div class="hero-head">
               <h1>Agents can't take an irreversible action without proof of your consent.</h1>
-                            <p class="hero-sub">Four independent origins—one coordinator and three advisors—coordinate a production deploy through a closed allowlist, a P4 human gate, and an ECDSA-signed, tamper-evident receipt, all in the browser.</p>
+                            <p class="hero-sub">Built for compliance and change-management teams whose AI agents touch production: four independent origins coordinate a release through a closed allowlist, a P4 human gate, an ECDSA-signed receipt, and a public transparency log.</p>
                             <div class="hero-proof" aria-label="Specification files and advisor origins">
                 <span class="proof-label">Spec</span>
                 <a href="./agent-manifest.json">agent-manifest.json</a>
@@ -252,10 +252,11 @@
       <div class="wrap receipt-inner">
         <h2>Receipt</h2>
                   <div class="receipt-head">
-                    <p class="receipt-label" id="receipt-label">ECDSA P-256 / SHA-256 / local demo</p>
+                    <p class="receipt-label" id="receipt-label">ECDSA P-256 / SHA-256 · not even the site operator can alter a sealed decision</p>
                     <span class="receipt-stamp" id="receipt-stamp">Sealed</span>
                   </div>
                   <div class="receipt-card">
+                    <p class="mono-val" id="receipt-anchor" style="margin:0 0 12px;color:#56D364;" hidden></p>
                     <ol class="receipt-timeline" id="receipt-timeline" aria-label="Settlement timeline"></ol>
                     <div class="receipt-fields">
                       <div><span>Parties</span><strong id="receipt-parties"></strong></div>

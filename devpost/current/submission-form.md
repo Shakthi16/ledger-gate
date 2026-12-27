@@ -10,7 +10,7 @@ Use the fields below as a fill-in template. Devpost's form may have character li
 
 ## Tagline / one-liner
 
-`Agents can't take an irreversible action without proof of your consent.`
+`Agents can't take an irreversible action without proof of your consent — and not even the operator can alter a sealed decision.`
 
 Longer one-liner:
 
@@ -22,15 +22,19 @@ Longer one-liner:
 
 Partner links (list them in the form/video if the form has a field):
 
-- `https://ledger-gate-policy.pages.dev/bees_p07` — policy.origin / P-12 deploy freeze
-- `https://ledger-gate-maintenance.pages.dev/irrigation_water` — maintenance.origin / 20:00 migration window
-- `https://ledger-gate-deploy.pages.dev/pest_pressure` — deploy.origin / 14:00 hotfix request
+- `https://ledger-gate-policy.pages.dev/deploy_policy` — policy.origin / P-12 deploy freeze
+- `https://ledger-gate-maintenance.pages.dev/maintenance_window` — maintenance.origin / 20:00 migration window
+- `https://ledger-gate-deploy.pages.dev/deploy_request` — deploy.origin / 14:00 hotfix request
+- `https://ledger-gate.pages.dev/mcp` — Public Streamable HTTP MCP endpoint (`check_policy`, `verify_receipt`, `get_gate_spec`)
+- `https://ledger-gate.pages.dev/verify.html` — Standalone client-side ECDSA P-256 + SHA-256 receipt verifier
+- `https://ledger-gate.pages.dev/api/log` — Public append-only transparency log
+- `https://cocvn157.github.io/nanda-seal/` — External team cross-check (NandaSeal Trust Studio)
 
 Manifests are at each origin's `/agent-manifest.json`; the hub's manifest is `https://ledger-gate.pages.dev/agent-manifest.json`.
 
 ## GitHub / repository
 
-The build is local/confidential until you publish it. Push the actual build to a public repository and link that repo here; do not link a profile that does not contain the submitted build. The live site is the public artifact, but the open-source requirement needs the repo.
+`https://github.com/Shakthi16/ledger-gate`
 
 ## Video link
 

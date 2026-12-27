@@ -3,7 +3,7 @@
 export const CommonGround = {
   getState() {
     const cg = window.CommonGround;
-    if (!cg) return {ok: false, reason: "Common Ground page is not ready."};
+    if (!cg) return {ok: false, reason: "Ledger Gate page is not ready."};
     return {
       ok: true,
       phase: cg.phase,
@@ -14,7 +14,7 @@ export const CommonGround = {
   },
   getDecision() {
     const cg = window.CommonGround;
-    if (!cg) return {ok: false, reason: "Common Ground page is not ready."};
+    if (!cg) return {ok: false, reason: "Ledger Gate page is not ready."};
     const panel = document.querySelector("#decision [data-panel]:not([hidden])");
     return {
       ok: true,
@@ -28,25 +28,25 @@ export const CommonGround = {
   },
   chooseMove() {
     const cg = window.CommonGround;
-    if (!cg) return {ok: false, reason: "Common Ground page is not ready."};
+    if (!cg) return {ok: false, reason: "Ledger Gate page is not ready."};
     cg.chooseMove();
     return {ok: true};
   },
   chooseWater() {
     const cg = window.CommonGround;
-    if (!cg) return {ok: false, reason: "Common Ground page is not ready."};
+    if (!cg) return {ok: false, reason: "Ledger Gate page is not ready."};
     cg.chooseWater();
     return {ok: true};
   },
   chooseSprayWed() {
     const cg = window.CommonGround;
-    if (!cg) return {ok: false, reason: "Common Ground page is not ready."};
+    if (!cg) return {ok: false, reason: "Ledger Gate page is not ready."};
     cg.chooseSprayWed();
     return {ok: true};
   },
   cancelSpray() {
     const cg = window.CommonGround;
-    if (!cg) return {ok: false, reason: "Common Ground page is not ready."};
+    if (!cg) return {ok: false, reason: "Ledger Gate page is not ready."};
     cg.cancelSpray();
     return {ok: true};
   }

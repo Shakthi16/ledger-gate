@@ -1,4 +1,4 @@
-// Registers Common Ground's page operations with the agent runtime.
+// Registers Ledger Gate's page operations with the agent runtime.
 // The runtime loads this module through actions.module and exposes each name in
 // actions.agentTools as website_<name>. execute() calls the same page methods the
 // custom buttons call, so the story and the runtime share one state object.

@@ -1,9 +1,5 @@
-// Drop-in zero-dependency client & <ledger-gate> Web Component for Ledger Gate.
-// Import from any agentic website:
-//   import { LedgerGateClient } from "https://ledger-gate.pages.dev/ledger-gate-client.js";
-// Or drop in HTML:
-//   <script type="module" src="https://ledger-gate.pages.dev/ledger-gate-client.js"></script>
-//   <ledger-gate action="Deploy prod hotfix" policy="P-12"></ledger-gate>
+// Drop-in zero-dependency trust core & <ledger-gate> Web Component.
+//   import { LedgerGateClient, wrapIrreversible, sealReceipt, verifyReceipt, closedAllowlist } from "https://ledger-gate.pages.dev/ledger-gate-client.js";
 
 export class LedgerGateClient {
   static async sha256Hex(text) {
@@ -67,6 +63,27 @@ export class LedgerGateClient {
       return { valid: false, expectedHash: hash, actualHash: recomputed, reason: `Crypto verify error: ${err.message}` };
     }
   }
+}
+
+export function wrapIrreversible(fn, confirmUI = (msg) => window.confirm(msg)) {
+  return async (...args) => {
+    const ok = await confirmUI(`P4 human gate: confirm irreversible action (${fn.name || "action"})?`);
+    if (!ok) return { ok: false, reason: "Declined at P4 human gate." };
+    return fn(...args);
+  };
+}
+
+export const sealReceipt = (payload, policy = "P4-gate") =>
+  LedgerGateClient.signAction(typeof payload === "string" ? payload : JSON.stringify(payload), policy);
+
+export const verifyReceipt = (receipt) => LedgerGateClient.verifyReceipt(receipt);
+
+export function closedAllowlist(peers = []) {
+  return {
+    refuseBeforeSend(targetUrl) {
+      return LedgerGateClient.checkPeer(targetUrl, peers);
+    }
+  };
 }
 
 export class LedgerGateElement extends HTMLElement {

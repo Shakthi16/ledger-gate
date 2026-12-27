@@ -1,5 +1,5 @@
 /* Peer page + runtime assistant colours. */
-:root { --bg: #F5F1E8; --card: #FFFDF8; --border: #D8D2C2; --text: #12211C; --muted: #4A554F; --primary: #0F2B5C; }
+:root { --bg: #0A0E14; --card: #131822; --border: #262C36; --text: #E6E9EF; --muted: #8B93A1; --primary: #2563EB; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.5 "Source Sans 3", system-ui, sans-serif; }
 .topbar { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 24px; border-bottom: 1px solid var(--border); background: var(--card); }
@@ -14,7 +14,7 @@ code { font: 13px "Source Code Pro", SFMono-Regular, Consolas, monospace; }
 .footer { border-top: 1px solid var(--border); padding: 24px; color: var(--muted); font-size: 14px; }
 .assistant { margin: 32px 0 64px; }
 .assistant-note { color: var(--muted); }
-#agent-app { --ns-font: "Source Sans 3", system-ui, sans-serif; --ns-bg: #FFFDF8; --ns-fg: #12211C; --ns-primary: #0F2B5C; --ns-accent: #0F2B5C; --ns-border: #D8D2C2; --ns-panelbg: #FFFDF8; --ns-msgbg: #F5F1E8; --ns-muted: #4A554F; }
+#agent-app { --ns-font: "Source Sans 3", system-ui, sans-serif; --ns-bg: #131822; --ns-fg: #E6E9EF; --ns-primary: #2563EB; --ns-accent: #2563EB; --ns-border: #262C36; --ns-panelbg: #131822; --ns-msgbg: #0A0E14; --ns-muted: #8B93A1; }
 #agent-app.ns-composed-app [data-ns-slot="chat"] { height: 640px; }
 #agent-app .ns-chat { background: var(--ns-bg); }
 #agent-app button { margin: 0; }

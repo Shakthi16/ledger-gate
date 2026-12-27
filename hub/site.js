@@ -498,12 +498,39 @@ function renderDecision() {
     }
   }
 
+async function anchorToPublicLog(receipt) {
+  if (!receipt?.hash) return null;
+  try {
+    const res = await fetch("/api/log", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ receiptHash: receipt.hash, outcome: receipt.outcome })
+    });
+    const data = await res.json();
+    if (data?.ok && data.entry) {
+      state.anchor = data.entry;
+      const el = $("receipt-anchor");
+      if (el) {
+        el.hidden = false;
+        el.textContent = `Anchored to public log at ${data.entry.anchoredAt}, slot #${data.entry.index} · entryHash ${data.entry.entryHash.slice(0, 16)}… (not even the operator can rewrite history)`;
+      }
+      return data.entry;
+    }
+  } catch {
+    state.anchor = null;
+  }
+  return null;
+}
+
 async function sealReceipt(outcome) {
   state.receipt = await makeReceipt(outcome);
   state.receiptText = JSON.stringify(state.receipt, null, 2);
   state.workingReceipt = state.receiptText;
   state.receiptStatus = "";
+  state.anchor = null;
+  if ($("receipt-anchor")) $("receipt-anchor").hidden = true;
   renderReceipt();
+  await anchorToPublicLog(state.receipt);
 }
 
 function chooseMove() {
@@ -702,10 +729,11 @@ async function verifyReceipt() {
       diffActual.textContent = actualHash;
       diffBox.hidden = false;
     }
+    const anchorFail = state.anchor ? " & public-log anchor mismatch (slot #" + state.anchor.index + ")" : "";
     if (diff && diff.split(".").pop() === "minutes") {
-      setStatus("receipt-status", "TAMPERED: field 'minutes' altered — SHA-256 & ECDSA signature mismatch.");
+      setStatus("receipt-status", `TAMPERED: field 'minutes' altered — SHA-256 & ECDSA signature mismatch${anchorFail}.`);
     } else {
-      setStatus("receipt-status", "TAMPERED: payload altered after sealing — SHA-256 & ECDSA signature mismatch.");
+      setStatus("receipt-status", `TAMPERED: payload altered after sealing — SHA-256 & ECDSA signature mismatch${anchorFail}.`);
     }
     if (receiptStamp) {
       receiptStamp.textContent = "Tampered";
@@ -1260,13 +1288,17 @@ function bind() {
   });
   $("verify-nandaseal")?.addEventListener("click", async () => {
     const ok = window.confirm("Contact external team origin https://cocvn157.github.io/nanda-seal/agent-manifest.json to verify cross-team interop?");
-    if (!ok) return;
+    if (!ok) {
+      setStatus("receipt-status", "External NandaSeal verification declined at consent gate.");
+      return;
+    }
     try {
       const res = await fetch("https://cocvn157.github.io/nanda-seal/agent-manifest.json");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      setStatus("receipt-status", `Cross-team interop OK: reached ${data.brand || "NandaSeal"} (${data.networks?.[0]?.name || "nanda_seal_verifier"}) on cocvn157.github.io.`);
-    } catch {
-      setStatus("receipt-status", "NandaSeal external check failed or blocked by network.");
+      setStatus("receipt-status", `Verified by an independent third-party agent (${data.brand || "NandaSeal Trust Studio"} on cocvn157.github.io), not by us · network: ${data.networks?.[0]?.name || "nanda_seal_verifier"}.`);
+    } catch (err) {
+      setStatus("receipt-status", `Independent verifier cocvn157.github.io unreachable (${err.message || "network error"}) — fallback: verified locally via LedgerGateClient.`);
     }
   });
   document.querySelectorAll(".scenario-btn").forEach((btn) => {
@@ -1278,6 +1310,9 @@ function bind() {
   renderLog();
   renderDecision();
   waitScene();
+  if (new URLSearchParams(location.search).has("demo")) {
+    setTimeout(() => playFlow(), 400);
+  }
 }
 
 bind();

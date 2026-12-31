@@ -52,8 +52,9 @@ async function runTool(name, args = {}) {
         return { allowed: false, rule: "P-12", reason: `${time} falls inside 12:00-18:00 peak deploy freeze.` };
       }
     }
-    if (typeof args.amount === "number" && args.amount > 25000) {
-      return { allowed: false, rule: "P-04", reason: `$${args.amount.toLocaleString()} exceeds $25,000 single-agent limit.` };
+    const amt = Number(args.amount);
+    if (!isNaN(amt) && amt > 25000) {
+      return { allowed: false, rule: "P-04", reason: `$${amt.toLocaleString()} exceeds $25,000 single-agent limit.` };
     }
     return { allowed: true, requiresHumanGate: true, rule: "P4", reason: "Policy checks passed; requires explicit P4 human confirmation." };
   }

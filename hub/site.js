@@ -848,8 +848,18 @@ function setScenario(key) {
 
 function evaluatePolicyProbe(raw) {
   const text = raw.trim();
+  // Replay Guard: reject if this exact sealed receipt hash or settled-at timestamp appears in input
   if (state.receipt && (text.includes(state.receipt.hash.slice(0, 12)) || text.includes(state.receipt.settledAt))) {
     return { allowed: false, rule: "REPLAY-GUARD", reason: `Refused: replay of already-sealed receipt ${state.receipt.hash.slice(0, 12)}… rejected.` };
+  }
+  // Also check if the hash appears in any prior log entry (cross-session replay guard)
+  if (state.receipt && state.log) {
+    const hashPrefix = state.receipt.hash.slice(0, 12);
+    for (const entry of state.log) {
+      if (entry.text && entry.text.includes(hashPrefix)) {
+        return { allowed: false, rule: "REPLAY-GUARD", reason: `Refused: replay of already-sealed receipt ${hashPrefix}… detected in prior log entry.` };
+      }
+    }
   }
   const urlMatch = text.match(/https?:\/\/[^\s]+/i);
   if (urlMatch) {
@@ -1113,7 +1123,7 @@ function setPersona(name) {
   document.querySelectorAll(".persona-btn").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.persona === state.persona));
   });
-  ["move-spray", "cancel-spray", "water-wed", "spray-wed"].forEach((id) => {
+  ["move-spray", "cancel-spray", "water-wed", "spray-wed", "play-flow"].forEach((id) => {
     const btn = $(id);
     if (!btn) return;
     btn.disabled = !isApprover;
@@ -1250,7 +1260,11 @@ function bind() {
       showBlockedCall();
   $("attack-probe-form")?.addEventListener("submit", submitCustomProbe);
   $("probe-conflict")?.addEventListener("click", () => {
-    const msg = "[P-04 vs P-19 CONFLICT] P-04 permits $18,000 wire (<$25k cap), but P-19 liquidity reserve vetoes concurrent payout. Escalated to P4 human gate.";
+    // P-04: single-agent wire over $25,000 needs dual-control approval.
+    // P-19: access revocation needs security-owner approval.
+    // These govern different action types, so a true conflict is rare.
+    // Show the policy rules that would apply.
+    const msg = "[P-04 vs P-19] P-04 permits wires under $25,000 single-agent limit; P-19 requires security-owner approval for access revocation. Escalated to P4 human gate if both actions are proposed.";
     addLog("policy.conflict (P-04/P-19)", msg, "now", true);
     setStatus("attack-status", msg);
   });

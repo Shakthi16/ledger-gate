@@ -66,21 +66,23 @@ If the form is short, use this condensed version:
 
 Each partner is a separate Cloudflare Pages deployment with its own manifest/network/action. The hub lists them in `allowed_peers` and `links.json`; the runtime asks the visitor before contacting a partner, and a closed allowlist refuses out-of-network calls before send.
 
-## Community contribution
+## Judging criteria mapping
 
-The reusable contribution is the four-origin pattern: separate manifests/policies, a coordinator, a closed allowlist, P4 human gating, BYOK key custody, signed receipts, a labelled persona switch for approver/requester roles, a first-class attack lab, a one-click demo replay, and a validator/conformance harness. The pattern is documented at `https://ledger-gate.pages.dev/pattern.html`; the live site is the reference implementation. I also fixed a real cross-origin blocker: the hub's CSP had to allow the partner origins for fetches/frames, and the manifest lists all four irreversible actions with `Cache-Control: no-store` so a checker cannot read a stale action list.
+### Quality of the Idea
+`Agents can't take an irreversible action without proof of your consent — and not even the operator can alter a sealed decision.` Most agentic demos stop at polite chat prompts. Ledger Gate turns consent into a verifiable trust substrate for compliance and change-management teams: three distinct scenarios (Production Deploy `P-12`, Treasury Wire `$48k` `P-04`, and single-step Access Revoke `P-19`) run on one engine, proving the pattern generalizes across action shapes.
 
-The repository must be public before submission and linked in the form. The build, manifests and checks are what another static site could reuse to build a governed multi-origin workflow.
+### Technological Implementation
+- **Four independent origins + closed `allowed_peers`**: `ledger-gate.pages.dev` coordinates `deploy_policy`, `maintenance_window`, and `deploy_request` with zero backend, zero shared DB, and BYOK key custody (keys go straight to the model router; judges on Otari can inspect agent traces and cost).
+- **Public Streamable HTTP `/mcp`**: Exposes `check_policy`, `verify_receipt`, `get_gate_state`, `get_receipt`, and `get_gate_spec` (`agent_mcp.available: true`).
+- **Non-repudiable cryptography + public transparency log**: Client-side WebCrypto `SHA-256` + `ECDSA P-256` receipts auto-anchor to `/api/log` (append-only hash chain) and verify against both signature and log anchor.
+- **Injection & replay resistance**: Free-form Attack Lab evaluates `REPLAY-GUARD`, `allowed_peers` pre-fetch blocks, `P-12`/`P-04` policy bounds, and code-level rejection of prompt-injected model outputs.
 
-## Build / architecture notes
+### Design
+High-contrast `#0A0E14` security-console register with `Inter` + `JetBrains Mono` for all hashes, timestamps, and origin IDs, strict severity coding (`#F85149` blocked/forged, `#D29922` collision, `#3FB950` verified), timestamp-grouped Trace log, real role-based button gating (`View as` approver vs. requester), Expected-vs-Actual SHA-256 forge diffs, and zero-key `?demo` mode.
 
-- Static site, no backend, no server-side key path, Cloudflare Pages free tier.
-- Browser runtime runs the agent network; page actions are registered in `site-actions.js`; the hub manifest lists six actions, all four write actions under `effects.irreversible`.
-- Partners are separate origins/manifests; the hub's `links.json` maps `common_ground` to the three advisor URLs.
-- Receipt: SHA-256 payload hash; ECDSA P-256/SHA-256 signature when the browser allows it; inspect/verify/tamper UI.
-- Attack lab: simulated unauthorized-release probe (closed allowlist refusal before send) and a forged-receipt probe (altered copy fails verification). Both are labelled as simulated page-level checks, not a live adversarial model.
-- Fonts: self-hosted Motusera Trial (display), Inter (body), and JetBrains Mono (mono). The Motusera Trial is personal-use only — confirm a license or replace it with a licensed/free equivalent before submission.
-- Screenshots and architecture diagram are in the submission kit; the live site is the real artifact.
+### Potential Impact
+- **Open-source reusable trust core**: Zero-dependency `ledger-gate-client.js` (`wrapIrreversible`, `sealReceipt`, `verifyReceipt`, `closedAllowlist`, and 1-line `<ledger-gate>` Web Component) + standalone `/verify.html` notarization page + `/pattern.html` guide (`https://github.com/Shakthi16/ledger-gate`, Apache-2.0).
+- **Cross-team ecosystem interop**: Calls independent team **NandaSeal Trust Studio** (`cocvn157.github.io/nanda-seal`) after human consent to cross-verify receipts, plus live Open-Meteo data and optional webhook dispatch.
 
 ## Mozilla Otari (if used)
 

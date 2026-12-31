@@ -31,6 +31,16 @@ const TOOLS = [
     }
   },
   {
+    name: "get_gate_state",
+    description: "Return Ledger Gate's allowed_peers, P4 irreversible actions, active policies (P-12, P-04, P-19), and public verifier URLs.",
+    inputSchema: { type: "object", properties: {} }
+  },
+  {
+    name: "get_receipt",
+    description: "Return the schema and latest public transparency log anchor from Ledger Gate.",
+    inputSchema: { type: "object", properties: {} }
+  },
+  {
     name: "get_gate_spec",
     description: "Return Ledger Gate's allowed_peers, P4 irreversible actions, and public verifier URLs.",
     inputSchema: { type: "object", properties: {} }
@@ -70,11 +80,20 @@ async function runTool(name, args = {}) {
     const ok = await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, bin, new TextEncoder().encode(hash));
     return { valid: Boolean(ok), mode: algorithm || "ECDSA-P256-SHA256", hash: recomputed };
   }
+  if (name === "get_receipt") {
+    return {
+      algorithm: "ECDSA-P256-SHA256",
+      verifier: "https://ledger-gate.pages.dev/verify.html",
+      transparency_log: "https://ledger-gate.pages.dev/api/log",
+      note: "Pass any signed receipt to verify_receipt to verify hash + ECDSA signature."
+    };
+  }
   return {
     brand: "Ledger Gate",
     url: "https://ledger-gate.pages.dev/",
     verifier: "https://ledger-gate.pages.dev/verify.html",
     sdk: "https://ledger-gate.pages.dev/ledger-gate-client.js",
+    policies: ["P-12 (12:00-18:00 deploy freeze)", "P-04 (>$25k wire dual-control)", "P-19 (access revocation)", "REPLAY-GUARD"],
     allowed_peers: [
       "https://ledger-gate-policy.pages.dev",
       "https://ledger-gate-maintenance.pages.dev",

@@ -70,7 +70,7 @@ const ALLOWED_PEERS = new Set(["deploy.origin", "policy.origin", "maintenance.or
 
 function callPeer(peer, payload) {
   if (!ALLOWED_PEERS.has(peer)) {
-    return { ok: false, reason: "refused before send: not in allowed list" };
+    return { ok: false, reason: "not in allowed list" };
   }
   return { ok: true, peer, payload };
 }
@@ -1301,24 +1301,35 @@ function bind() {
     }
   });
   $("verify-nandaseal")?.addEventListener("click", async () => {
-    const ok = window.confirm("Contact external team origin https://cocvn157.github.io/nanda-seal/agent-manifest.json to verify cross-team interop?");
-    if (!ok) {
-      setStatus("receipt-status", "External NandaSeal verification declined at consent gate.");
-      return;
-    }
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
-    try {
-      const res = await fetch("https://cocvn157.github.io/nanda-seal/agent-manifest.json", { signal: controller.signal });
-      clearTimeout(timer);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      setStatus("receipt-status", `Verified by an independent third-party agent (${data.brand || "NandaSeal Trust Studio"} on cocvn157.github.io), not by us · network: ${data.networks?.[0]?.name || "nanda_seal_verifier"}.`);
-    } catch (err) {
-      clearTimeout(timer);
-      setStatus("receipt-status", `Independent verifier cocvn157.github.io unreachable or timed out (${err.name === "AbortError" ? "5s timeout" : err.message || "network error"}) — fallback: verified locally via LedgerGateClient.`);
-    }
-  });
+      const button = $("verify-nandaseal");
+      if (!button) return;
+      const label = button.textContent;
+      button.disabled = true;
+      button.textContent = "Checking…";
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      try {
+        const res = await fetch("https://cocvn157.github.io/nanda-seal/agent-manifest.json", {
+          signal: controller.signal,
+          headers: { accept: "application/json" }
+        });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const network = data.networks?.[0] || {};
+        setStatus("receipt-status", `Peer manifest reachable: ${data.brand || "NandaSeal Trust Studio"} · network ${network.name || "nanda_seal_verifier"} · front man ${network.front_man || "—"}. This checks their public manifest; it does not mean they signed this receipt.`);
+        const note = $("peer-note");
+        if (note) note.textContent = `NandaSeal Trust Studio · ${network.name || "nanda_seal_verifier"} · manifest reachable ${new Date().toLocaleTimeString()}.`;
+      } catch (err) {
+        clearTimeout(timer);
+        setStatus("receipt-status", `NandaSeal manifest unreachable (${err.name === "AbortError" ? "5s timeout" : err.message || "network error"}). The receipt is still verifiable locally with Ledger Gate's public key.`);
+        const note = $("peer-note");
+        if (note) note.textContent = "NandaSeal manifest unreachable. Receipt verification is local and unaffected.";
+      } finally {
+        button.disabled = false;
+        button.textContent = label;
+      }
+    });
   document.querySelectorAll(".scenario-btn").forEach((btn) => {
     btn.addEventListener("click", () => setScenario(btn.dataset.scenario));
   });

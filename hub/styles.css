@@ -2000,6 +2000,8 @@ body.check-mode #agent-app .ns-chat [data-agent-check="send"] { display: initial
   text-align: right;
   white-space: nowrap;
 }
+.external-note { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.receipt-sub { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
 
 .api-strip {
   display: flex;

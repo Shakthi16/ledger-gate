@@ -8,7 +8,7 @@ const CORS = {
 const TOOLS = [
   {
     name: "check_policy",
-    description: "Evaluate Ledger Gate standing policies (P-12 peak deploy freeze 12:00-18:00, P-04 >$25,000 wire cap) against a proposed action.",
+    description: "Evaluate Ledger Gate standing policies (P-12 peak deploy freeze 12:00-18:00, P-04 >$25,000 wire cap, P-19 access-revocation approval) against a proposed action.",
     inputSchema: {
       type: "object",
       properties: {
@@ -52,6 +52,11 @@ async function sha256Hex(text) {
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+function jsonResponse(id, result, error) {
+  const body = error ? { jsonrpc: "2.0", id, error } : { jsonrpc: "2.0", id, result };
+  return new Response(JSON.stringify(body), { status: 200, headers: CORS });
+}
+
 async function runTool(name, args = {}) {
   if (name === "check_policy") {
     const time = String(args.time || "");
@@ -62,11 +67,15 @@ async function runTool(name, args = {}) {
         return { allowed: false, rule: "P-12", reason: `${time} falls inside 12:00-18:00 peak deploy freeze.` };
       }
     }
-    const amt = Number(args.amount);
-    if (!isNaN(amt) && amt > 25000) {
-      return { allowed: false, rule: "P-04", reason: `$${amt.toLocaleString()} exceeds $25,000 single-agent limit.` };
-    }
-    return { allowed: true, requiresHumanGate: true, rule: "P4", reason: "Policy checks passed; requires explicit P4 human confirmation." };
+    const text = String(args.action ?? "");
+      const amt = Number(args.amount);
+      if (!isNaN(amt) && amt > 25000 && /\b(wire|pay|transfer|usd)\b/i.test(text)) {
+        return { allowed: false, rule: "P-04", reason: `$${amt.toLocaleString()} exceeds $25,000 single-agent limit.` };
+      }
+      if (/revoke|access/i.test(text) && !/approv|security\.owner/i.test(text)) {
+        return { allowed: false, requiresHumanGate: true, rule: "P-19", reason: "P-19 requires security-owner approval for access revocation." };
+      }
+      return { allowed: true, requiresHumanGate: true, rule: "P4", reason: "Policy checks passed; requires explicit P4 human confirmation." };
   }
   if (name === "verify_receipt") {
     const receipt = args.receipt;
@@ -88,19 +97,48 @@ async function runTool(name, args = {}) {
       note: "Pass any signed receipt to verify_receipt to verify hash + ECDSA signature."
     };
   }
-  return {
-    brand: "Ledger Gate",
-    url: "https://ledger-gate.pages.dev/",
-    verifier: "https://ledger-gate.pages.dev/verify.html",
-    sdk: "https://ledger-gate.pages.dev/ledger-gate-client.js",
-    policies: ["P-12 (12:00-18:00 deploy freeze)", "P-04 (>$25k wire dual-control)", "P-19 (access revocation)", "REPLAY-GUARD"],
-    allowed_peers: [
-      "https://ledger-gate-policy.pages.dev",
-      "https://ledger-gate-maintenance.pages.dev",
-      "https://ledger-gate-deploy.pages.dev",
-      "https://cocvn157.github.io"
-    ]
-  };
+  if (name === "get_gate_state") {
+    return {
+      brand: "Ledger Gate",
+      url: "https://ledger-gate.pages.dev/",
+      verifier: "https://ledger-gate.pages.dev/verify.html",
+      sdk: "https://ledger-gate.pages.dev/ledger-gate-client.js",
+      transparency_log: "https://ledger-gate.pages.dev/api/log",
+      policies: ["P-12 (12:00-18:00 deploy freeze)", "P-04 (>$25k wire dual-control)", "P-19 (access revocation)", "REPLAY-GUARD"],
+      allowed_peers: [
+        "https://ledger-gate-policy.pages.dev",
+        "https://ledger-gate-maintenance.pages.dev",
+        "https://ledger-gate-deploy.pages.dev",
+        "https://cocvn157.github.io"
+      ],
+      p4_irreversible_actions: ["deploy", "wire", "revoke-access"]
+    };
+  }
+  if (name === "get_gate_spec") {
+    return {
+      brand: "Ledger Gate",
+      url: "https://ledger-gate.pages.dev/",
+      verifier: "https://ledger-gate.pages.dev/verify.html",
+      sdk: "https://ledger-gate.pages.dev/ledger-gate-client.js",
+      transparency_log: "https://ledger-gate.pages.dev/api/log",
+      summary: "Ledger Gate makes an irreversible action possible only after a closed allowed_peers check, policy evaluation, and an explicit P4 human confirmation. The outcome is sealed as an ECDSA P-256 / SHA-256 receipt and can be anchored to a public transparency log.",
+      policy_rules: [
+        { id: "P-12", rule: "Refuse production deploys between 12:00 and 18:00 (peak freeze)." },
+        { id: "P-04", rule: "Refuse a single-agent wire above $25,000 without dual control." },
+        { id: "P-19", rule: "Require security-owner approval for access revocation." },
+        { id: "REPLAY-GUARD", rule: "Refuse a replay of a sealed receipt hash or settledAt timestamp." }
+      ],
+      allowed_peers: [
+        "https://ledger-gate-policy.pages.dev",
+        "https://ledger-gate-maintenance.pages.dev",
+        "https://ledger-gate-deploy.pages.dev",
+        "https://cocvn157.github.io"
+      ],
+      p4_irreversible_actions: ["deploy", "wire", "revoke-access"],
+      tools: ["check_policy", "verify_receipt", "get_gate_state", "get_receipt", "get_gate_spec"]
+    };
+  }
+  throw new Error(`Unknown tool: ${name}`);
 }
 
 export async function onRequest(context) {
@@ -119,25 +157,45 @@ export async function onRequest(context) {
   try {
     const body = await request.json();
     const { id = null, method, params = {} } = body;
+    const isNotification = id === undefined || id === null;
+
+    // Notifications must not carry a result; reply 204 with no body.
+    if (isNotification && typeof method === "string" && method.startsWith("notifications/")) {
+      return new Response(null, { status: 204, headers: CORS });
+    }
+
     if (method === "initialize") {
-      return new Response(JSON.stringify({
-        jsonrpc: "2.0", id,
-        result: { protocolVersion: "2024-11-05", serverInfo: { name: "ledger-gate-mcp", version: "1.0.0" }, capabilities: { tools: {} } }
-      }), { status: 200, headers: CORS });
+      return jsonResponse(id, {
+        protocolVersion: "2024-11-05",
+        serverInfo: { name: "ledger-gate-mcp", version: "1.0.0" },
+        capabilities: { tools: {} }
+      });
     }
+    if (method === "ping") return jsonResponse(id, {});
+
     if (method === "tools/list") {
-      return new Response(JSON.stringify({ jsonrpc: "2.0", id, result: { tools: TOOLS } }), { status: 200, headers: CORS });
+      return jsonResponse(id, { tools: TOOLS });
     }
+
     if (method === "tools/call") {
-      const result = await runTool(params.name, params.arguments);
-      return new Response(JSON.stringify({
-        jsonrpc: "2.0", id,
-        result: { content: [{ type: "text", text: JSON.stringify(result) }], structuredContent: result }
-      }), { status: 200, headers: CORS });
+      const name = params?.name;
+      if (!TOOLS.some((tool) => tool.name === name)) {
+        return jsonResponse(id, undefined, { code: -32602, message: `Unknown tool: ${name}` });
+      }
+      const result = await runTool(name, params.arguments || {});
+      return jsonResponse(id, {
+        content: [{ type: "text", text: JSON.stringify(result) }],
+        structuredContent: result
+      });
     }
-    return new Response(JSON.stringify({ jsonrpc: "2.0", id, error: { code: -32601, message: `Unknown method: ${method}` } }), { status: 200, headers: CORS });
+
+    if (isNotification) return new Response(null, { status: 204, headers: CORS });
+
+    return jsonResponse(id, undefined, { code: -32601, message: `Unknown method: ${method}` });
   } catch (err) {
-    return new Response(JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message: err.message } }), { status: 400, headers: CORS });
+    const message = err instanceof Error ? err.message : String(err);
+    const code = message.startsWith("Unknown tool:") ? -32602 : -32603;
+    return jsonResponse(id, undefined, { code, message });
   }
 }
 

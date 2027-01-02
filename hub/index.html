@@ -43,7 +43,7 @@
           <a class="receipt-link" href="#receipt">Receipt</a>
           <a href="./verify.html">Verify</a>
           <a class="tour-link tour-start" href="#" id="tour-start">Take the tour</a>
-          <span class="github-link">Source on request</span>
+          <a class="github-link" href="https://github.com/Shakthi16/ledger-gate" target="_blank" rel="noopener">Source on GitHub</a>
         </nav>
     <button id="mode-label" class="mode-pill mode-button" type="button" data-agent-open aria-expanded="false" aria-controls="agent-drawer">Scripted demo</button>
   </header>
@@ -101,8 +101,9 @@
                         </div>
                         <div class="external-data" id="external-data">—</div>
                         <button id="refresh-external" class="btn btn-decline btn-small" type="button">Refresh</button>
-                      </div>
-                    </div>
+                                              </div>
+                                              <p class="external-note">Live zero-key call from the browser · captured on the receipt when you seal.</p>
+                                            </div>
                     <div class="attack-actions">
           <button id="attack-unauthorized" class="btn btn-danger" type="button">Simulate unauthorized deploy</button>
           <button id="forge-receipt" class="btn btn-decline" type="button">Forge the receipt</button>
@@ -251,6 +252,7 @@
     <section class="receipt-section" id="receipt" hidden>
       <div class="wrap receipt-inner">
         <h2>Receipt</h2>
+                  <p class="receipt-sub">Seal a decision, then verify it locally or check it against an independent peer manifest.</p>
                   <div class="receipt-head">
                     <p class="receipt-label" id="receipt-label">ECDSA P-256 / SHA-256 · not even the site operator can alter a sealed decision</p>
                     <span class="receipt-stamp" id="receipt-stamp">Sealed</span>
@@ -274,12 +276,13 @@
                       <span class="receipt-proof-note">Raw payload, hash, public key and signature.</span>
                     </div>
                     <pre id="receipt-json" hidden></pre>
-                    <div class="receipt-actions">
-                      <button id="verify-receipt" class="btn btn-decline" type="button">Verify</button>
+                    <p class="status peer-note" id="peer-note">Independent peer: NandaSeal Trust Studio (cocvn157.github.io) — public manifest check. This does not mean NandaSeal signed this receipt.</p>
+                                        <div class="receipt-actions">
+                                          <button id="verify-receipt" class="btn btn-decline" type="button">Verify</button>
                       <button id="copy-receipt" class="btn btn-decline" type="button">Copy</button>
                       <button id="change-field" class="btn btn-decline" type="button">Change one field</button>
                       <button id="anchor-log" class="btn btn-decline" type="button">Anchor to transparency log</button>
-                      <button id="verify-nandaseal" class="btn btn-decline" type="button">Verify peer on NandaSeal</button>
+                      <button id="verify-nandaseal" class="btn btn-decline btn-small" type="button">Check NandaSeal peer manifest</button>
                     </div>
                     <form class="webhook-row" id="webhook-form">
                       <label class="sr-only" for="webhook-url">Audit webhook URL (Slack, Discord, or webhook.site)</label>
@@ -377,7 +380,7 @@
             <a href="#" class="tour-start">Take the tour</a>
                   <a href="./pattern.html">Pattern</a>
                   <a href="./scene/">Explore 3D scene</a>
-                  <span class="github-link">Source on request</span>
+                  <a class="github-link" href="https://github.com/Shakthi16/ledger-gate" target="_blank" rel="noopener">Source on GitHub</a>
     </div>
   </footer>
 
